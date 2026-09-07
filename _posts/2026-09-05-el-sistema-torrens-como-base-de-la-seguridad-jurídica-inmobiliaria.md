@@ -1,6 +1,6 @@
 ---
 title: Evolución del sistema Torrens como base de la seguridad jurídica inmobiliaria.
-date: 2026-09-07T05:00:00.000-04:00
+date: 2026-09-06T21:08:00.000-04:00
 category: inmobiliario
 summary: "\n"
 ---
