@@ -2,24 +2,45 @@ backend:
   name: git-gateway
   branch: main
 
+# Interfaz del panel en español
+locale: "es"
+
 media_folder: "assets/images"
 public_folder: "/assets/images"
+
+# Nombres de archivo sin tildes ni caracteres especiales (enlaces más limpios)
+slug:
+  encoding: "ascii"
+  clean_accents: true
+  sanitize_replacement: "-"
 
 collections:
   - name: "posts"
     label: "Artículos Legales"
+    label_singular: "Artículo"
+    description: "Los artículos se publican en la portada y en su propia página. Tras guardar, el sitio tarda alrededor de un minuto en actualizarse."
     folder: "_posts"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{title}} — {{category}} ({{year}}-{{month}}-{{day}})"
+    sortable_fields: ["date", "title", "category"]
+    view_filters:
+      - { label: "Inmobiliario", field: "category", pattern: "inmobiliario" }
+      - { label: "Civil", field: "category", pattern: "civil" }
+      - { label: "Constitucional", field: "category", pattern: "constitucional" }
+      - { label: "Laboral", field: "category", pattern: "laboral" }
+      - { label: "Otros", field: "category", pattern: "otros" }
+      - { label: "Borradores", field: "draft", pattern: true }
     fields:
       - { label: "Título del Artículo", name: "title", widget: "string" }
       - { label: "Fecha de Publicación", name: "date", widget: "datetime" }
-      - { 
-          label: "Materia / Categoría", 
-          name: "category", 
-          widget: "select", 
+      - {
+          label: "Materia / Categoría",
+          name: "category",
+          widget: "select",
           options: ["inmobiliario", "civil", "constitucional", "laboral", "otros"],
           default: "inmobiliario"
         }
-      - { label: "Resumen Breve", name: "summary", widget: "text", required: false, help: "Un breve párrafo que aparecerá en la tarjeta de la página principal. Si se deja vacío, se usará el inicio del artículo." }
-      - { label: "Contenido del Artículo", name: "body", widget: "markdown" }
+      - { label: "Resumen Breve", name: "summary", widget: "text", required: false, hint: "Un breve párrafo que aparecerá en la tarjeta de la portada y en la vista previa al compartir. Si se deja vacío, se usará el inicio del artículo." }
+      - { label: "Borrador (no publicar todavía)", name: "draft", widget: "boolean", default: false, required: false }
+      - { label: "Contenido del Artículo", name: "body", widget: "markdown", hint: "Use «Encabezado 2» para los títulos de sección (I., II., …) y una línea horizontal antes de las referencias bibliográficas." }

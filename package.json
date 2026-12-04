@@ -1,0 +1,16 @@
+{
+  "name": "derecho-y-criterio",
+  "private": true,
+  "description": "Generador estático del blog jurídico Derecho & Criterio",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npx --yes serve _site"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}

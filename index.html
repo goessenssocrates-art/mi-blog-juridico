@@ -312,7 +312,7 @@
             text-align: left;
             font: inherit;
             color: inherit;
-            width: 100%;
+            text-decoration: none;
         }
 
         .article-card:hover {
@@ -495,6 +495,12 @@
             color: var(--text-muted);
         }
 
+        .modal-end-link { margin-top: 0.8rem; font-size: 0.9rem; }
+        .modal-end-link a { color: var(--accent-gold-hover); font-weight: 600; text-decoration: none; }
+        .modal-end-link a:hover { text-decoration: underline; }
+        .noscript-list { list-style: none; display: grid; gap: 0.8rem; }
+        .noscript-list a { color: var(--text-main); font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+
         .toast {
             position: fixed;
             bottom: 1.5rem; left: 50%;
@@ -650,6 +656,7 @@
                 <p class="modal-end">
                     Cómo citar: Goessens Zapata, S. W. (<span id="cite-year"></span>). <em id="cite-title"></em>. Derecho &amp; Criterio. <span id="cite-url"></span>
                 </p>
+                <p class="modal-end-link"><a id="modal-full" href="#" hidden>Abrir en página propia &rarr;</a></p>
             </article>
         </div>
     </div>
@@ -681,7 +688,7 @@
             { id: 'otros',          nombre: 'Otras Materias',         sub: 'Administrativo, Tributario & Misceláneos' }
         ];
 
-        const state = { posts: [], query: '', materia: 'todas' };
+        const state = { posts: [], query: '', materia: 'todas', current: null };
         let lastFocus = null;
 
         // ---------- Utilidades ----------
@@ -774,12 +781,13 @@
         }
 
         function formatDate(d) {
-            if (!d || isNaN(d)) return '';
-            return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+            if (!d || isNaN(d) || !d.getTime()) return '';
+            return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Santo_Domingo' });
         }
 
         function buildPost(fileName, content) {
             const { data, body } = parseFrontMatter(content);
+            if (String(data.draft) === 'true') return null;
             const text = plainText(body);
             const words = text ? text.split(' ').length : 0;
             const summary = (data.summary || '').trim();
@@ -822,7 +830,17 @@
             return null;
         }
 
+        function readEmbedded() {
+            const el = document.getElementById('posts-data');
+            if (!el) return null;
+            try { return JSON.parse(el.textContent); } catch (_) { return null; }
+        }
+
         async function loadPosts() {
+            // 1) Versión generada en Netlify: los artículos vienen incluidos en la página.
+            const embedded = readEmbedded();
+            if (embedded) { setPosts(embedded); return; }
+            // 2) Respaldo: leerlos desde GitHub (por ejemplo, abriendo index.html sin generar).
             const cache = readCache();
             if (cache) {
                 setPosts(cache.posts);
@@ -882,7 +900,7 @@
 
         function cardHtml(post, q) {
             return `
-                <article class="article-card" tabindex="0" role="link" data-slug="${escapeHtml(post.slug)}" aria-label="${escapeHtml(post.title)}">
+                <a class="article-card" href="${escapeHtml(post.url || '#articulo/' + post.slug)}" data-slug="${escapeHtml(post.slug)}">
                     <div>
                         <div class="card-header">
                             <span class="date">${escapeHtml(formatDate(new Date(post.dateObj)))}</span>
@@ -894,7 +912,7 @@
                     <div class="card-footer">
                         <span class="read-more">Leer análisis completo &rarr;</span>
                     </div>
-                </article>`;
+                </a>`;
         }
 
         function render() {
@@ -932,7 +950,7 @@
 
         // ---------- Lectura (modal) ----------
         function openPost(slug, { push = true } = {}) {
-            const post = state.posts.find(p => p.slug === slug);
+            const post = state.posts.find(p => p.slug === slug || p.file === slug);
             if (!post) return;
             const materia = MATERIAS.find(m => m.id === post.materia);
             const date = new Date(post.dateObj);
@@ -945,9 +963,13 @@
             $('modal-body').innerHTML = window.DOMPurify ? DOMPurify.sanitize(html) : html;
             $('modal-body').querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
 
-            $('cite-year').textContent = post.dateObj ? date.getFullYear() : 's. f.';
-            $('cite-title').textContent = post.title;
-            $('cite-url').textContent = location.origin + location.pathname + '#articulo/' + post.slug;
+            $('cite-year').textContent = post.dateObj ? date.toLocaleDateString('es-ES', { year: 'numeric', timeZone: 'America/Santo_Domingo' }) : 's. f.';
+            $('cite-title').textContent = post.title.replace(/\.$/, '');
+            state.current = post;
+            $('cite-url').textContent = articleUrl(post);
+            const full = $('modal-full');
+            full.hidden = !post.url;
+            if (post.url) full.href = post.url;
 
             if (push && location.hash !== '#articulo/' + post.slug) {
                 history.pushState({ slug: post.slug }, '', '#articulo/' + post.slug);
@@ -996,8 +1018,12 @@
             showToast._t = setTimeout(() => t.classList.remove('show'), 2200);
         }
 
+        function articleUrl(post) {
+            return post.url ? location.origin + post.url : location.origin + location.pathname + '#articulo/' + post.slug;
+        }
+
         async function sharePost() {
-            const url = location.href;
+            const url = state.current ? articleUrl(state.current) : location.href;
             const title = $('modal-title').textContent;
             if (navigator.share) {
                 try { await navigator.share({ title, url }); } catch (_) {}
@@ -1014,15 +1040,9 @@
         // ---------- Eventos ----------
         $('sections').addEventListener('click', e => {
             const card = e.target.closest('.article-card');
-            if (card) openPost(card.dataset.slug);
-        });
-
-        $('sections').addEventListener('keydown', e => {
-            const card = e.target.closest('.article-card');
-            if (card && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault();
-                openPost(card.dataset.slug);
-            }
+            if (!card || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            openPost(card.dataset.slug);
         });
 
         $('chips').addEventListener('click', e => {
