@@ -387,6 +387,7 @@ function newsletterHtml(nl, { variant = 'home' } = {}) {
                 <input id="${id}" type="email" name="email" placeholder="su.correo@ejemplo.com" required autocomplete="email">
                 <button type="submit">${escapeHtml(nl.boton || 'Suscribirme')}</button>
             </form>
+            <p class="newsletter-powered">Servicio de suscripción ofrecido por <a href="https://follow.it" target="_blank" rel="noopener">follow.it</a></p>
         </aside>`;
 }
 
