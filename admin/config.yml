@@ -21,5 +21,5 @@ collections:
           options: ["inmobiliario", "civil", "constitucional", "laboral", "otros"],
           default: "inmobiliario"
         }
-      - { label: "Resumen Breve", name: "summary", widget: "text", help: "Un breve párrafo que aparecerá en la tarjeta de la página principal" }
+      - { label: "Resumen Breve", name: "summary", widget: "text", required: false, help: "Un breve párrafo que aparecerá en la tarjeta de la página principal. Si se deja vacío, se usará el inicio del artículo." }
       - { label: "Contenido del Artículo", name: "body", widget: "markdown" }
