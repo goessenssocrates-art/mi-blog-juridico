@@ -227,6 +227,28 @@
         footer a:hover { color: var(--accent-gold); }
         .footer-links { display: flex; gap: 1.4rem; }
 
+
+        /* ---------- NEWSLETTER ---------- */
+        .newsletter-wrap { padding-bottom: 6rem; margin-top: -2rem; }
+        .newsletter {
+            display: grid; grid-template-columns: auto 1fr minmax(300px, 1.1fr); gap: 1.6rem 2rem; align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b); color: #e2e8f0; border-radius: 18px; padding: 2.2rem 2.4rem;
+            border: 1px solid rgba(197,160,89,0.35); box-shadow: 0 20px 40px -20px rgba(15,23,42,0.5); position: relative; overflow: hidden;
+        }
+        .newsletter::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(rgba(197,160,89,0.18), transparent 70%); pointer-events: none; }
+        .newsletter-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: rgba(197,160,89,0.15); color: var(--accent-gold); }
+        .newsletter-icon svg { width: 28px; height: 28px; }
+        .newsletter h2 { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 600; color: #fff; line-height: 1.25; }
+        .newsletter p { font-size: 0.92rem; color: #94a3b8; margin-top: 0.4rem; }
+        .newsletter-form { display: flex; gap: 0.6rem; position: relative; z-index: 1; }
+        .newsletter-form input { flex: 1; min-width: 0; font: inherit; font-size: 0.95rem; padding: 0.85rem 1.1rem; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35); background: rgba(255,255,255,0.06); color: #fff; }
+        .newsletter-form input::placeholder { color: #64748b; }
+        .newsletter-form input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(197,160,89,0.25); }
+        .newsletter-form button { font: inherit; font-weight: 600; font-size: 0.92rem; padding: 0.85rem 1.4rem; border-radius: 999px; border: none; background: var(--accent-gold); color: var(--bg-dark); cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+        .newsletter-form button:hover { background: #d4b06b; transform: translateY(-2px); }
+        @media (max-width: 960px) { .newsletter { grid-template-columns: auto 1fr; } .newsletter-form { grid-column: 1 / -1; } }
+        @media (max-width: 520px) { .newsletter { padding: 1.6rem 1.3rem; grid-template-columns: 1fr; } .newsletter-form { flex-direction: column; } }
+
         /* ---------- RESPONSIVE ---------- */
         @media (max-width: 1080px) {
             .areas-grid { grid-template-columns: repeat(3, 1fr); }
@@ -350,6 +372,8 @@
             </div>
         </div>
     </main>
+
+    <!--NEWSLETTER-->
 
     <section class="section semblanza" id="semblanza">
         <div class="wrap">

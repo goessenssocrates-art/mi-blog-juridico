@@ -76,3 +76,11 @@ collections:
           - { label: "Formación académica", name: "formacion", widget: "list", field: { label: "Estudio", name: "item", widget: "string" } }
           - { label: "Idiomas", name: "idiomas", widget: "list", field: { label: "Idioma", name: "item", widget: "string" } }
           - { label: "Experiencia actual", name: "experiencia", widget: "string", required: false }
+      - name: "newsletter"
+        label: "Newsletter (suscripción por correo)"
+        file: "_data/newsletter.yml"
+        fields:
+          - { label: "Dirección del formulario de follow.it", name: "form_action", widget: "string", required: false, hint: "En follow.it, copie el código del formulario de suscripción y pegue aquí solo la dirección que aparece en action=\"...\" (empieza por https://). Mientras esté vacío, el recuadro de suscripción no se muestra." }
+          - { label: "Título del recuadro", name: "titulo", widget: "string" }
+          - { label: "Texto", name: "texto", widget: "text" }
+          - { label: "Texto del botón", name: "boton", widget: "string" }

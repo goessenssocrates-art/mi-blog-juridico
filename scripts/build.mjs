@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 const POSTS_DIR = path.join(ROOT, '_posts');
 const SEMBLANZA_FILE = path.join(ROOT, '_data', 'semblanza.yml');
+const NEWSLETTER_FILE = path.join(ROOT, '_data', 'newsletter.yml');
 
 // Netlify define URL con el dominio principal del sitio durante el build.
 const SITE_URL = (process.env.SITE_URL || process.env.URL || '').replace(/\/$/, '');
@@ -248,6 +249,7 @@ ${marked.parse(post.body)}
                 <p>${AUTHOR_CITE} (${yearOf(post.dateObj)}). <em>${escapeHtml(post.title.replace(/\.$/, ''))}</em>. ${SITE_NAME}.${SITE_URL ? ` ${url}` : ''}</p>
             </aside>
         </article>
+        ${newsletterHtml(NL, { variant: 'articulo' })}
         ${related.length ? `<section class="related">
             <h2>Otros artículos</h2>
             <div class="related-grid">
@@ -313,21 +315,35 @@ function notFoundPage() {
 }
 
 function rss(posts) {
-  const items = posts.map((p) => `    <item>
+  const cdata = (html) => `<![CDATA[${html.replace(/\]\]>/g, ']]]]><![CDATA[>')}]]>`;
+  const items = posts.slice(0, 30).map((p) => {
+    const link = abs(p.url);
+    const img = p.imagen ? abs(p.imagen) : '';
+    const content = `${img ? `<p><img src="${escapeHtml(img)}" alt="" style="max-width:100%;height:auto"></p>` : ''}
+<p><strong>${escapeHtml(MATERIAS[p.materia])}</strong> · ${fmtDate(p.dateObj)} · ${p.minutes} min de lectura</p>
+<p>${escapeHtml(p.summary)}</p>
+<p><a href="${escapeHtml(link)}">Leer el artículo completo →</a></p>`;
+    return `    <item>
       <title>${escapeHtml(p.title)}</title>
-      <link>${abs(p.url)}</link>
-      <guid isPermaLink="${SITE_URL ? 'true' : 'false'}">${abs(p.url)}</guid>
+      <link>${link}</link>
+      <guid isPermaLink="${SITE_URL ? 'true' : 'false'}">${link}</guid>
       ${p.dateObj ? `<pubDate>${new Date(p.dateObj).toUTCString()}</pubDate>` : ''}
+      <dc:creator>${escapeHtml(AUTHOR)}</dc:creator>
       <category>${MATERIAS[p.materia]}</category>
       <description>${escapeHtml(p.summary)}</description>
-    </item>`).join('\n');
+      <content:encoded>${cdata(content)}</content:encoded>
+      ${img ? `<media:content url="${escapeHtml(img)}" medium="image"/>` : ''}
+    </item>`;
+  }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${SITE_NAME}</title>
+    <title>${escapeHtml(SITE_NAME)}</title>
     <link>${abs('/')}</link>
+    ${SITE_URL ? `<atom:link href="${abs('/feed.xml')}" rel="self" type="application/rss+xml"/>` : ''}
     <description>Análisis y doctrina jurídica por ${AUTHOR}</description>
     <language>es</language>
+    ${posts[0]?.dateObj ? `<lastBuildDate>${new Date(posts[0].dateObj).toUTCString()}</lastBuildDate>` : ''}
 ${items}
   </channel>
 </rss>
@@ -341,6 +357,37 @@ function sitemap(posts) {
 ${urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${new Date(u.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `;
+}
+
+async function loadNewsletter() {
+  const d = { form_action: '', titulo: 'Reciba los nuevos artículos en su correo', texto: '', boton: 'Suscribirme' };
+  if (await exists(NEWSLETTER_FILE)) Object.assign(d, YAML.parse(await readFile(NEWSLETTER_FILE, 'utf8')) || {});
+  d.form_action = String(d.form_action || '').trim();
+  // Solo direcciones https (evita formularios rotos o inseguros)
+  if (d.form_action && !/^https:\/\/[^\s"'<>]+$/.test(d.form_action)) {
+    console.warn('⚠ La dirección del formulario de newsletter no es válida (debe empezar por https://); se omite.');
+    d.form_action = '';
+  }
+  return d;
+}
+
+const MAIL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+
+function newsletterHtml(nl, { variant = 'home' } = {}) {
+  if (!nl.form_action) return '';
+  const id = `nl-email-${variant}`;
+  return `<aside class="newsletter newsletter-${variant}" aria-labelledby="${id}-t">
+            <div class="newsletter-icon">${MAIL_ICON}</div>
+            <div class="newsletter-copy">
+                <h2 id="${id}-t">${escapeHtml(nl.titulo)}</h2>
+                ${nl.texto ? `<p>${escapeHtml(nl.texto)}</p>` : ''}
+            </div>
+            <form class="newsletter-form" action="${escapeHtml(nl.form_action)}" method="post" target="_blank" rel="noopener">
+                <label class="visually-hidden" for="${id}">Correo electrónico</label>
+                <input id="${id}" type="email" name="email" placeholder="su.correo@ejemplo.com" required autocomplete="email">
+                <button type="submit">${escapeHtml(nl.boton || 'Suscribirme')}</button>
+            </form>
+        </aside>`;
 }
 
 async function loadSemblanza() {
@@ -455,6 +502,7 @@ function buildIndex(html, posts, sem) {
     '<!--AREAS-->': areasHtml(posts),
     '<!--SECCIONES-->': seccionesHtml(posts),
     '<!--SEMBLANZA-->': semblanzaHtml(sem),
+    '<!--NEWSLETTER-->': NL.form_action ? `<div class="wrap newsletter-wrap">${newsletterHtml(NL, { variant: 'home' })}</div>` : '',
     '<!--BUSQUEDA-->': JSON.stringify(search).replace(/</g, '\\u003c')
   };
   let out = html;
@@ -466,6 +514,7 @@ function buildIndex(html, posts, sem) {
 }
 
 // ---------- build ----------
+let NL = { form_action: '' };
 async function main() {
   const posts = await loadPosts();
   await rm(OUT, { recursive: true, force: true });
@@ -475,6 +524,7 @@ async function main() {
     if (await exists(path.join(ROOT, item))) await cp(path.join(ROOT, item), path.join(OUT, item), { recursive: true });
   }
 
+  NL = await loadNewsletter();
   const sem = await loadSemblanza();
   const index = await readFile(path.join(ROOT, 'index.html'), 'utf8');
   await writeFile(path.join(OUT, 'index.html'), buildIndex(index, posts, sem));
