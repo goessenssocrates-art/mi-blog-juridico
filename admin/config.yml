@@ -18,7 +18,7 @@ collections:
   - name: "posts"
     label: "Artículos Legales"
     label_singular: "Artículo"
-    description: "Los artículos se publican en la portada y en su propia página. Tras guardar, el sitio tarda alrededor de un minuto en actualizarse."
+    description: "Los artículos se publican en la portada y en su propia página. Tras guardar, el sitio tarda alrededor de un minuto en actualizarse. En el editor, use el botón «+» para insertar imágenes, recuadros, tablas, citas, notas al pie y texto centrado o justificado."
     folder: "_posts"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
@@ -41,6 +41,38 @@ collections:
           options: ["inmobiliario", "civil", "constitucional", "laboral", "otros"],
           default: "inmobiliario"
         }
-      - { label: "Resumen Breve", name: "summary", widget: "text", required: false, hint: "Un breve párrafo que aparecerá en la tarjeta de la portada y en la vista previa al compartir. Si se deja vacío, se usará el inicio del artículo." }
+      - { label: "Resumen Breve", name: "summary", widget: "text", required: false, hint: "Aparece en la tarjeta de la portada y en la vista previa al compartir. Si se deja vacío, se usa el inicio del artículo." }
+      - { label: "Imagen de portada (opcional)", name: "imagen", widget: "image", required: false, hint: "Se muestra en la tarjeta de la portada, al inicio del artículo y al compartir el enlace." }
+      - {
+          label: "Alineación del texto",
+          name: "alineacion",
+          widget: "select",
+          default: "justificado",
+          required: false,
+          options: [{ label: "Justificado", value: "justificado" }, { label: "Alineado a la izquierda", value: "izquierda" }]
+        }
       - { label: "Borrador (no publicar todavía)", name: "draft", widget: "boolean", default: false, required: false }
-      - { label: "Contenido del Artículo", name: "body", widget: "markdown", hint: "Use «Encabezado 2» para los títulos de sección (I., II., …) y una línea horizontal antes de las referencias bibliográficas." }
+      - {
+          label: "Contenido del Artículo",
+          name: "body",
+          widget: "markdown",
+          modes: ["rich_text", "raw"],
+          buttons: ["bold", "italic", "link", "heading-two", "heading-three", "heading-four", "quote", "bulleted-list", "numbered-list", "code"],
+          editor_components: ["imagen", "alinear", "recuadro", "cita-destacada", "tabla", "nota-pie", "video", "ornamento"],
+          hint: "Títulos de sección: «Encabezado 2». Notas al pie: escriba [^1] en el texto e inserte el bloque «Nota al pie» con el número 1. Antes de las referencias bibliográficas, coloque una línea horizontal (---) en modo Markdown."
+        }
+
+  - name: "paginas"
+    label: "Páginas del sitio"
+    files:
+      - name: "semblanza"
+        label: "Semblanza y foto del autor"
+        file: "_data/semblanza.yml"
+        fields:
+          - { label: "Nombre", name: "nombre", widget: "string" }
+          - { label: "Cargo o descripción breve", name: "cargo", widget: "string" }
+          - { label: "Foto", name: "foto", widget: "image", required: false, hint: "Foto vertical, preferiblemente de medio cuerpo. Aparece en la portada y en la semblanza." }
+          - { label: "Semblanza", name: "texto", widget: "markdown", buttons: ["bold", "italic", "link"], editor_components: [] }
+          - { label: "Formación académica", name: "formacion", widget: "list", field: { label: "Estudio", name: "item", widget: "string" } }
+          - { label: "Idiomas", name: "idiomas", widget: "list", field: { label: "Idioma", name: "item", widget: "string" } }
+          - { label: "Experiencia actual", name: "experiencia", widget: "string", required: false }

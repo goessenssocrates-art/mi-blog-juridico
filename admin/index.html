@@ -8,8 +8,9 @@
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
-  <!-- Carga el motor de Decap CMS -->
+  <!-- Motor de Decap CMS -->
   <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-  <script>CMS.registerPreviewStyle('/admin/preview.css');</script>
+  <!-- Bloques adicionales del editor (imágenes, recuadros, tablas, notas al pie...) -->
+  <script src="/admin/componentes.js"></script>
 </body>
 </html>
