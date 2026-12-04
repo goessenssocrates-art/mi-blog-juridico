@@ -1,0 +1,20 @@
+nombre: "Socrates Wim Goessens Zapata"
+cargo: "Estudiante de término de Derecho · Universidad Autónoma de Santo Domingo"
+foto: "/assets/images/foto-perfil.jpg"
+texto: |-
+  Socrates Wim Goessens Zapata es estudiante de término de la carrera de Derecho en la Universidad Autónoma de Santo Domingo (UASD). Ha complementado su formación con diplomados en Derecho Inmobiliario, cursado en la UASD; en Derecho Administrativo y su Procedimiento; y en Derecho Civil y Procesal Civil.
+
+  Apasionado por los idiomas, domina el inglés, el francés y el alemán, además del español, lo cual le abre las puertas al estudio de las legislaciones comparadas.
+
+  Actualmente labora en el Tribunal de Tierras de Jurisdicción Original de La Altagracia, donde ha desarrollado su capacidad de valoración jurisdiccional y de análisis de procesos, así como una profunda comprensión del derecho como disciplina llamada a regular las relaciones sociales.
+formacion:
+  - "Licenciatura en Derecho (estudiante de término) — UASD"
+  - "Diplomado en Derecho Inmobiliario — UASD"
+  - "Diplomado en Derecho Administrativo y su Procedimiento"
+  - "Diplomado en Derecho Civil y Procesal Civil"
+idiomas:
+  - "Español"
+  - "Inglés"
+  - "Francés"
+  - "Alemán"
+experiencia: "Tribunal de Tierras de Jurisdicción Original de La Altagracia"

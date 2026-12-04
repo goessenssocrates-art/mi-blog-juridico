@@ -1,0 +1,6 @@
+# Suscripción por correo (follow.it). El recuadro aparece en el sitio
+# solo cuando "form_action" contiene la dirección del formulario de follow.it.
+form_action: ""
+titulo: "Reciba los nuevos artículos en su correo"
+texto: "Suscríbase gratis y le avisaremos cada vez que se publique un nuevo análisis. Puede darse de baja en cualquier momento."
+boton: "Suscribirme"
