@@ -1,6 +1,6 @@
 # Suscripción por correo (follow.it). El recuadro aparece en el sitio
 # solo cuando "form_action" contiene la dirección del formulario de follow.it.
-form_action: ""
+form_action: "https://api.follow.it/subscription-form/R09yRmJXOFd2dTgrVWFWNkl6VWptTkNyMmx4aHhFWWx0c3RKMWJDSjR5Ri9WdkpVTy9CbUwxSFoveTBHWjFpSkRqZnIzQjNZS0I1Y0F4bGtRbTBld3FKMi83RkVqM29jQWpTRGphWjhZUUdkaEhoQTJtSHdFcDlTMENZN3ZXU0d8Qm1mb25LU09kUDNUQnFpVzlCYjFwRjMrWVNXVnc0Y0ZhR3VrK2ZyNXVUQT0=/8"
 titulo: "Reciba los nuevos artículos en su correo"
 texto: "Suscríbase gratis y le avisaremos cada vez que se publique un nuevo análisis. Puede darse de baja en cualquier momento."
 boton: "Suscribirme"
