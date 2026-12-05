@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 const POSTS_DIR = path.join(ROOT, '_posts');
 const SEMBLANZA_FILE = path.join(ROOT, '_data', 'semblanza.yml');
+const COMENTARIOS_FILE = path.join(ROOT, '_data', 'comentarios.yml');
 const NEWSLETTER_FILE = path.join(ROOT, '_data', 'newsletter.yml');
 
 // Netlify define URL con el dominio principal del sitio durante el build.
@@ -184,7 +185,6 @@ const FOOTER = `<footer class="site-footer">
                 <img src="${LOGO}" alt="" width="48" height="41" loading="lazy">
                 <div><strong>Sócrates Goessens</strong><span>Derecho · Justicia · Naturaleza · Protección</span></div>
             </div>
-            <p class="disclaimer">Los artículos publicados en este portal tienen fines exclusivamente académicos e informativos y no constituyen asesoría legal. Para la evaluación de un caso concreto, consulte a un profesional del derecho.</p>
             <p>&copy; ${new Date().getFullYear()} ${AUTHOR}. Todos los derechos reservados. · <a href="/articulos/">Artículos</a> · <a href="${IG_URL}" target="_blank" rel="noopener">Instagram</a> · <a href="/feed.xml">RSS</a></p>
         </div>
     </footer>`;
@@ -426,46 +426,36 @@ async function loadSemblanza() {
   return data;
 }
 
-function portraitHtml(sem, { badge = true } = {}) {
-  const img = sem.foto
-    ? `<img src="${escapeHtml(sem.foto)}" alt="Fotografía de ${escapeHtml(sem.nombre)}" ${badge ? 'fetchpriority="high"' : 'loading="lazy"'}>`
-    : `<div class="portrait-monogram" aria-hidden="true"><img src="/assets/images/logo-sg-arena.svg" alt=""></div>`;
-  return img;
+// Comentarios que flotan en la portada (editables en Panel → Páginas del sitio)
+async function loadComentarios() {
+  if (!(await exists(COMENTARIOS_FILE))) return [];
+  const data = YAML.parse(await readFile(COMENTARIOS_FILE, 'utf8')) || {};
+  return (Array.isArray(data.comentarios) ? data.comentarios : [])
+    .map((c) => ({ texto: String(c?.texto || '').trim(), usuario: String(c?.usuario || '').trim(), estrellas: Number(c?.estrellas) === 4 ? 4 : 5 }))
+    .filter((c) => c.texto)
+    .slice(0, 8);
 }
 
-function heroPhoto(sem) {
-  return `<div class="portrait">
-                <div class="portrait-frame">${portraitHtml(sem)}</div>
-                <div class="portrait-badge">
-                    <strong>${escapeHtml(sem.nombre)}</strong>
-                    ${sem.experiencia ? `<span>${escapeHtml(sem.experiencia)}</span>` : sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}
-                </div>
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+
+function comentariosHtml(list) {
+  if (!list.length) return '';
+  return `<div class="nube" aria-label="Comentarios de lectores">
+                ${list.map((c, i) => {
+                  const user = c.usuario ? (c.usuario.startsWith('@') ? c.usuario : `@${c.usuario}`) : '@lector';
+                  const inicial = user.replace(/^@/, '').charAt(0).toUpperCase() || 'L';
+                  return `<figure class="comentario c${i + 1}">
+                    <blockquote>“${escapeHtml(c.texto)}”</blockquote>
+                    <figcaption><span class="avatar" aria-hidden="true">${escapeHtml(inicial)}</span><span class="usuario">${escapeHtml(user)}</span><span class="estrellas" role="img" aria-label="${c.estrellas} de 5 estrellas">${Array.from({ length: 5 }, (_, k) => `<i class="${k < c.estrellas ? 'on' : ''}">${STAR}</i>`).join('')}</span></figcaption>
+                </figure>`;
+                }).join('\n                ')}
             </div>`;
 }
 
-const ICON = {
-  formacion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
-  idiomas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
-  experiencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M5 21h14M4 7h16"/><path d="m4 7-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/></svg>'
-};
-
 function semblanzaHtml(sem) {
-  const list = (a) => (Array.isArray(a) ? a : []).map((x) => String(typeof x === 'object' && x ? x.item ?? '' : x).trim()).filter(Boolean);
-  const formacion = list(sem.formacion);
-  const idiomas = list(sem.idiomas);
-  return `<div class="semblanza-grid">
-                <figure class="semblanza-photo reveal">
-                    <div class="portrait-frame">${portraitHtml(sem, { badge: false })}</div>
-                    <figcaption><strong>${escapeHtml(sem.nombre)}</strong>${sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}</figcaption>
-                </figure>
-                <div class="reveal">
-                    <div class="semblanza-text">${marked.parse(String(sem.texto || ''))}</div>
-                    <div class="semblanza-facts">
-                        ${formacion.length ? `<div class="fact"><h3>${ICON.formacion}Formación</h3><ul>${formacion.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>` : ''}
-                        ${idiomas.length ? `<div class="fact"><h3>${ICON.idiomas}Idiomas</h3><div class="chips">${idiomas.map((i) => `<span>${escapeHtml(i)}</span>`).join('')}</div></div>` : ''}
-                        ${sem.experiencia ? `<div class="fact"><h3>${ICON.experiencia}Experiencia</h3><p>${escapeHtml(sem.experiencia)}</p></div>` : ''}
-                    </div>
-                </div>
+  return `<div class="semblanza-body reveal">
+                <div class="semblanza-text">${marked.parse(String(sem.texto || ''))}</div>
+                <p class="semblanza-firma"><strong>${escapeHtml(sem.nombre)}</strong>${sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}</p>
             </div>`;
 }
 
@@ -648,12 +638,11 @@ function buildIndex(html, posts, sem) {
     '<link rel="alternate" type="application/rss+xml" title="Derecho &amp; Criterio" href="/feed.xml">',
     SITE_URL && `<link rel="canonical" href="${SITE_URL}/">`,
     SITE_URL && `<meta property="og:url" content="${SITE_URL}/">`,
-    `<meta property="og:image" content="${abs(OG_DEFAULT)}">`,
-    sem.foto && `<link rel="preload" as="image" href="${escapeHtml(sem.foto)}">`
+    `<meta property="og:image" content="${abs(OG_DEFAULT)}">`
   ].filter(Boolean).join('\n    ');
   const parts = {
     '<!--HEAD_EXTRA-->': head,
-    '<!--HERO_FOTO-->': heroPhoto(sem),
+    '<!--COMENTARIOS-->': comentariosHtml(COMENTARIOS),
     '<!--ULTIMOS-->': ultimosHtml(posts),
     '<!--SEMBLANZA-->': semblanzaHtml(sem),
     '<!--NEWSLETTER-->': NL.form_action ? `<div class="wrap newsletter-wrap">${newsletterHtml(NL, { variant: 'home' })}</div>` : '',
@@ -669,6 +658,7 @@ function buildIndex(html, posts, sem) {
 
 // ---------- build ----------
 let NL = { form_action: '' };
+let COMENTARIOS = [];
 async function main() {
   const posts = await loadPosts();
   await rm(OUT, { recursive: true, force: true });
@@ -680,6 +670,7 @@ async function main() {
 
   NL = await loadNewsletter();
   const sem = await loadSemblanza();
+  COMENTARIOS = await loadComentarios();
   const index = await readFile(path.join(ROOT, 'index.html'), 'utf8');
   await writeFile(path.join(OUT, 'index.html'), buildIndex(index, posts, sem));
   await mkdir(path.join(OUT, 'articulos'), { recursive: true });
