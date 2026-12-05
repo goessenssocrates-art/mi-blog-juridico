@@ -1,6 +1,6 @@
 // Generador estático de "Derecho & Criterio".
 // Lee los artículos de _posts/ (los que crea el Panel Editor) y produce en _site/:
-//   - index.html con los artículos ya incluidos (sin depender de la API de GitHub)
+//   - index.html con los últimos artículos y /articulos/ con la biblioteca completa
 //   - una página propia por artículo en /articulos/<slug>/ (indexable y con vista previa al compartir)
 //   - feed.xml (RSS), sitemap.xml, robots.txt y 404.html
 import { readFile, writeFile, mkdir, readdir, cp, rm, stat } from 'node:fs/promises';
@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
 const POSTS_DIR = path.join(ROOT, '_posts');
 const SEMBLANZA_FILE = path.join(ROOT, '_data', 'semblanza.yml');
+const COMENTARIOS_FILE = path.join(ROOT, '_data', 'comentarios.yml');
 const NEWSLETTER_FILE = path.join(ROOT, '_data', 'newsletter.yml');
 
 // Netlify define URL con el dominio principal del sitio durante el build.
@@ -34,11 +35,11 @@ const MATERIAS = {
   otros: 'Otras Materias'
 };
 const MATERIAS_INFO = {
-  inmobiliario: { sub: 'Registro, deslindes y regularización', desc: 'Sistema Torrens, registro inmobiliario, saneamiento y litis sobre derechos registrados.', icon: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
-  civil: { sub: 'Contratos y obligaciones', desc: 'Obligaciones, contratos, responsabilidad civil y procedimiento civil.', icon: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/><path d="M10 12h6M10 16h6"/>' },
-  constitucional: { sub: 'Garantías y jurisprudencia', desc: 'Derechos fundamentales, garantías constitucionales y precedentes del Tribunal Constitucional.', icon: '<path d="M3 21h18"/><path d="M4 9h16"/><path d="M12 3 4 9h16z"/><path d="M6 9v9M10 9v9M14 9v9M18 9v9"/><path d="M4 18h16"/>' },
-  laboral: { sub: 'Normativa y procedimientos', desc: 'Relaciones de trabajo, derechos del trabajador y proceso laboral.', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>' },
-  otros: { sub: 'Administrativo, tributario y misceláneos', desc: 'Derecho administrativo y su procedimiento, tributario y otras ramas.', icon: '<path d="M12 3v18"/><path d="M5 21h14"/><path d="M4 7h16"/><path d="m4 7-2.5 6a3 3 0 0 0 5 0z"/><path d="m20 7-2.5 6a3 3 0 0 0 5 0z"/>' }
+  inmobiliario: { desc: 'Sistema Torrens, registro inmobiliario, saneamiento y litis sobre derechos registrados.' },
+  civil: { desc: 'Obligaciones, contratos, responsabilidad civil y procedimiento civil.' },
+  constitucional: { desc: 'Derechos fundamentales, garantías constitucionales y precedentes del Tribunal Constitucional.' },
+  laboral: { desc: 'Relaciones de trabajo, derechos del trabajador y proceso laboral.' },
+  otros: { desc: 'Derecho administrativo y su procedimiento, tributario y otras ramas.' }
 };
 
 // ---------- utilidades ----------
@@ -151,26 +152,48 @@ async function loadPosts() {
 // ---------- plantillas ----------
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">`;
-const FAVICON = `<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230f172a'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Georgia,serif' fill='%23c5a059'>§</text></svg>">`;
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">`;
+const FAVICON = `<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">`;
+const OG_DEFAULT = '/assets/images/og-default.jpg';
+const LOGO = '/assets/images/logo-sg-marfil.svg';
+const IG_URL = 'https://www.instagram.com/socratesgoessens/';
+const IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
-const HEADER = `<header class="site-header">
+function header(active = '') {
+  const link = (href, label, key) => `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
+  return `<header class="site-header">
         <div class="wrap header-inner">
-            <a href="/" class="logo">Derecho <span>&amp;</span> Criterio</a>
+            <a href="/" class="brand" aria-label="Sócrates Goessens · Derecho &amp; Criterio, inicio">
+                <img src="${LOGO}" alt="" width="42" height="36">
+                <span class="brand-text"><span class="brand-name">Sócrates Goessens</span><span class="brand-sub">Derecho &amp; Criterio</span></span>
+            </a>
             <nav class="header-links" aria-label="Principal">
-                <a href="/#articulos">Artículos</a>
-                <a href="/#semblanza">Semblanza</a>
-                <a href="/#contacto">Contacto</a>
+                ${link('/', 'Inicio', 'inicio')}
+                ${link('/articulos/', 'Artículos', 'articulos')}
+                ${link('/#semblanza', 'Semblanza', 'semblanza')}
+                ${link('/#contacto', 'Contacto', 'contacto')}
+                <a href="${IG_URL}" class="header-ig" target="_blank" rel="noopener" aria-label="Instagram">${IG_ICON}</a>
             </nav>
         </div>
     </header>`;
+}
 
 const FOOTER = `<footer class="site-footer">
         <div class="wrap">
-            <p class="disclaimer">Los artículos publicados en este portal tienen fines exclusivamente académicos e informativos y no constituyen asesoría legal. Para la evaluación de un caso concreto, consulte a un profesional del derecho.</p>
-            <p>&copy; ${new Date().getFullYear()} ${AUTHOR}. Todos los derechos reservados. · <a href="https://www.instagram.com/socratesgoessens/" target="_blank" rel="noopener">Instagram</a> · <a href="/feed.xml">RSS</a></p>
+            <div class="footer-brand">
+                <img src="${LOGO}" alt="" width="48" height="41" loading="lazy">
+                <div><strong>Sócrates Goessens</strong><span>Derecho · Justicia · Naturaleza · Protección</span></div>
+            </div>
+            <p>&copy; ${new Date().getFullYear()} ${AUTHOR}. Todos los derechos reservados. · <a href="/articulos/">Artículos</a> · <a href="${IG_URL}" target="_blank" rel="noopener">Instagram</a> · <a href="/feed.xml">RSS</a></p>
         </div>
     </footer>`;
+
+// Portada de tarjeta: imagen del artículo o, si no tiene, una portada de marca.
+function coverHtml(p, { eager = false } = {}) {
+  if (p.imagen) return `<img src="${escapeHtml(p.imagen)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+  return `<span class="cover-placeholder"><img src="/assets/images/logo-sg-arena.svg" alt="" loading="lazy"><span>${MATERIAS[p.materia]}</span></span>`;
+}
 
 function articlePage(post, posts) {
   const materia = MATERIAS[post.materia];
@@ -204,7 +227,7 @@ function articlePage(post, posts) {
     <title>${escapeHtml(post.title)} | ${SITE_NAME}</title>
     <meta name="description" content="${escapeHtml(post.summary)}">
     <meta name="author" content="${AUTHOR}">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#14382E">
     ${SITE_URL ? `<link rel="canonical" href="${url}">` : ''}
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="${SITE_NAME}">
@@ -214,22 +237,22 @@ function articlePage(post, posts) {
     <meta property="og:locale" content="es_DO">
     ${iso ? `<meta property="article:published_time" content="${iso}">` : ''}
     <meta property="article:section" content="${materia}">
-    <meta name="twitter:card" content="${post.imagen ? 'summary_large_image' : 'summary'}">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml">
     ${FAVICON}
     ${FONTS}
     <link rel="stylesheet" href="/assets/css/articulo.css">
     <link rel="stylesheet" href="/assets/css/contenido.css">
-    ${post.imagen ? `<meta property="og:image" content="${abs(post.imagen)}">` : ''}
+    <meta property="og:image" content="${abs(post.imagen || OG_DEFAULT)}">
     <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
     <div class="progress" id="progress" aria-hidden="true"></div>
-    ${HEADER}
+    ${header('articulos')}
     <main class="wrap article-wrap">
         <article>
             <header class="article-header">
-                <p class="meta"><a class="tag" href="/#materia-${post.materia}">${materia}</a> <span>${fmtDate(post.dateObj)}</span> <span>· ${post.minutes} min de lectura</span></p>
+                <p class="meta"><a class="tag" href="/articulos/#materia-${post.materia}">${materia}</a> <span>${fmtDate(post.dateObj)}</span> <span>· ${post.minutes} min de lectura</span></p>
                 <h1>${escapeHtml(post.title)}</h1>
                 <p class="byline">Por <strong>${AUTHOR}</strong></p>
                 <div class="share" aria-label="Compartir">
@@ -254,7 +277,7 @@ ${marked.parse(post.body)}
             <h2>Otros artículos</h2>
             <div class="related-grid">
                 ${related.map((p) => `<a class="related-card" href="${p.url}">
-                    ${p.imagen ? `<img src="${escapeHtml(p.imagen)}" alt="" loading="lazy">` : ''}
+                    <span class="related-cover">${coverHtml(p)}</span>
                     <span class="tag">${MATERIAS[p.materia]}</span>
                     <strong>${escapeHtml(p.title)}</strong>
                     <span class="date">${fmtDate(p.dateObj)} · ${p.minutes} min</span>
@@ -301,12 +324,12 @@ function notFoundPage() {
     <link rel="stylesheet" href="/assets/css/articulo.css">
 </head>
 <body>
-    ${HEADER}
+    ${header()}
     <main class="wrap article-wrap notfound">
         <p class="tag">Error 404</p>
         <h1>Página no encontrada</h1>
         <p>El contenido que busca no existe o fue trasladado.</p>
-        <p><a class="btn" href="/#articulos">Ver el catálogo de artículos</a></p>
+        <p><a class="btn" href="/articulos/">Ver todos los artículos</a></p>
     </main>
     ${FOOTER}
 </body>
@@ -351,7 +374,7 @@ ${items}
 }
 
 function sitemap(posts) {
-  const urls = [{ loc: abs('/'), lastmod: posts[0]?.dateObj }, ...posts.map((p) => ({ loc: abs(p.url), lastmod: p.dateObj }))];
+  const urls = [{ loc: abs('/'), lastmod: posts[0]?.dateObj }, { loc: abs('/articulos/'), lastmod: posts[0]?.dateObj }, ...posts.map((p) => ({ loc: abs(p.url), lastmod: p.dateObj }))];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${new Date(u.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}
@@ -403,108 +426,227 @@ async function loadSemblanza() {
   return data;
 }
 
-const initials = (name) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).filter((c, i, a) => i === 0 || i === a.length - 2).join('').toUpperCase() || 'SG';
-
-function portraitHtml(sem, { badge = true } = {}) {
-  const img = sem.foto
-    ? `<img src="${escapeHtml(sem.foto)}" alt="Fotografía de ${escapeHtml(sem.nombre)}" ${badge ? 'fetchpriority="high"' : 'loading="lazy"'}>`
-    : `<div class="portrait-monogram" aria-hidden="true">${escapeHtml(initials(sem.nombre))}</div>`;
-  return img;
+// Comentarios que flotan en la portada (editables en Panel → Páginas del sitio)
+async function loadComentarios() {
+  if (!(await exists(COMENTARIOS_FILE))) return [];
+  const data = YAML.parse(await readFile(COMENTARIOS_FILE, 'utf8')) || {};
+  return (Array.isArray(data.comentarios) ? data.comentarios : [])
+    .map((c) => ({ texto: String(c?.texto || '').trim(), usuario: String(c?.usuario || '').trim(), estrellas: Number(c?.estrellas) === 4 ? 4 : 5 }))
+    .filter((c) => c.texto)
+    .slice(0, 8);
 }
 
-function heroPhoto(sem) {
-  return `<div class="portrait">
-                <div class="portrait-frame">${portraitHtml(sem)}</div>
-                <div class="portrait-badge">
-                    <strong>${escapeHtml(sem.nombre)}</strong>
-                    ${sem.experiencia ? `<span>${escapeHtml(sem.experiencia)}</span>` : sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}
-                </div>
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+
+function comentariosHtml(list) {
+  if (!list.length) return '';
+  return `<div class="nube" aria-label="Comentarios de lectores">
+                ${list.map((c, i) => {
+                  const user = c.usuario ? (c.usuario.startsWith('@') ? c.usuario : `@${c.usuario}`) : '@lector';
+                  const inicial = user.replace(/^@/, '').charAt(0).toUpperCase() || 'L';
+                  return `<figure class="comentario c${i + 1}">
+                    <blockquote>“${escapeHtml(c.texto)}”</blockquote>
+                    <figcaption><span class="avatar" aria-hidden="true">${escapeHtml(inicial)}</span><span class="usuario">${escapeHtml(user)}</span><span class="estrellas" role="img" aria-label="${c.estrellas} de 5 estrellas">${Array.from({ length: 5 }, (_, k) => `<i class="${k < c.estrellas ? 'on' : ''}">${STAR}</i>`).join('')}</span></figcaption>
+                </figure>`;
+                }).join('\n                ')}
             </div>`;
 }
-
-const ICON = {
-  formacion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
-  idiomas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
-  experiencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M5 21h14M4 7h16"/><path d="m4 7-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/></svg>'
-};
 
 function semblanzaHtml(sem) {
-  const list = (a) => (Array.isArray(a) ? a : []).map((x) => String(typeof x === 'object' && x ? x.item ?? '' : x).trim()).filter(Boolean);
-  const formacion = list(sem.formacion);
-  const idiomas = list(sem.idiomas);
-  return `<div class="semblanza-grid">
-                <figure class="semblanza-photo reveal">
-                    <div class="portrait-frame">${portraitHtml(sem, { badge: false })}</div>
-                    <figcaption><strong>${escapeHtml(sem.nombre)}</strong>${sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}</figcaption>
-                </figure>
-                <div class="reveal">
-                    <div class="semblanza-text">${marked.parse(String(sem.texto || ''))}</div>
-                    <div class="semblanza-facts">
-                        ${formacion.length ? `<div class="fact"><h3>${ICON.formacion}Formación</h3><ul>${formacion.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>` : ''}
-                        ${idiomas.length ? `<div class="fact"><h3>${ICON.idiomas}Idiomas</h3><div class="chips">${idiomas.map((i) => `<span>${escapeHtml(i)}</span>`).join('')}</div></div>` : ''}
-                        ${sem.experiencia ? `<div class="fact"><h3>${ICON.experiencia}Experiencia</h3><p>${escapeHtml(sem.experiencia)}</p></div>` : ''}
-                    </div>
-                </div>
+  return `<div class="semblanza-body reveal">
+                <div class="semblanza-text">${marked.parse(String(sem.texto || ''))}</div>
+                <p class="semblanza-firma"><strong>${escapeHtml(sem.nombre)}</strong>${sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}</p>
             </div>`;
 }
 
-function areasHtml(posts) {
-  return Object.keys(MATERIAS).map((id) => {
-    const n = posts.filter((p) => p.materia === id).length;
-    return `<a class="area-tile" href="#materia-${id}">
-                    <span class="area-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MATERIAS_INFO[id].icon}</svg></span>
-                    <h3>${MATERIAS[id]}</h3>
-                    <p>${MATERIAS_INFO[id].desc}</p>
-                    <span class="area-count">${n ? `${n} ${n === 1 ? 'artículo' : 'artículos'}` : 'Próximamente'}</span>
+// Tarjeta de artículo de la portada (últimos publicados)
+function postCardHtml(p) {
+  return `<a class="post-card" href="${p.url}">
+                    <span class="post-cover">${coverHtml(p)}</span>
+                    <span class="post-body">
+                        <span class="post-tag">${MATERIAS[p.materia]}</span>
+                        <span class="post-title">${escapeHtml(p.title)}</span>
+                        <span class="post-summary">${escapeHtml(p.summary)}</span>
+                        <span class="post-meta"><span>${fmtDate(p.dateObj)} · ${p.minutes} min</span><span class="leer">Leer &rarr;</span></span>
+                    </span>
                 </a>`;
-  }).join('\n                ');
 }
 
-function cardHtml(p) {
-  return `<a class="article-card" href="${p.url}" data-slug="${escapeHtml(p.slug)}">
-                            ${p.imagen ? `<div class="card-cover"><img src="${escapeHtml(p.imagen)}" alt="" loading="lazy"></div>` : ''}
-                            <div class="card-body">
-                                <div class="card-header"><span>${fmtDate(p.dateObj)}</span><span>${p.minutes} min de lectura</span></div>
-                                <h3 class="card-title">${escapeHtml(p.title)}</h3>
-                                <p class="card-summary">${escapeHtml(p.summary)}</p>
-                                <span class="read-more">Leer análisis completo &rarr;</span>
-                            </div>
-                        </a>`;
+function ultimosHtml(posts) {
+  const last = posts.slice(0, 3);
+  if (!last.length) return '<p class="empty-msg">Muy pronto se publicarán los primeros artículos.</p>';
+  const cls = ['', 'uno', 'dos', ''][last.length];
+  return `<div class="recientes-grid${cls ? ` ${cls}` : ''}">
+                ${last.map(postCardHtml).join('\n                ')}
+            </div>`;
 }
 
-function seccionesHtml(posts) {
-  return Object.keys(MATERIAS).map((id, i) => {
-    const list = posts.filter((p) => p.materia === id);
-    return `<section class="materia-section reveal" id="materia-${id}" aria-labelledby="h-${id}">
-                    <div class="materia-head">
-                        <div><span class="num">${String(i + 1).padStart(2, '0')}</span><h2 id="h-${id}">${MATERIAS[id]}</h2></div>
-                        <span class="sub">${MATERIAS_INFO[id].sub}</span>
-                    </div>
-                    <div class="articles-grid">
-                        ${list.length ? list.map(cardHtml).join('\n                        ') : '<p class="empty-msg">Próximamente nuevas publicaciones en esta sección.</p>'}
-                    </div>
-                </section>`;
-  }).join('\n                ');
+// Página /articulos/: biblioteca completa, filtrable por materia y con buscador
+function articlesIndexPage(posts, sem) {
+  const counts = Object.fromEntries(Object.keys(MATERIAS).map((id) => [id, posts.filter((p) => p.materia === id).length]));
+  const featured = posts[0];
+  const row = (p) => `<a class="row-card" href="${p.url}" data-slug="${escapeHtml(p.slug)}" data-materia="${p.materia}">
+                        <span class="row-cover">${coverHtml(p)}</span>
+                        <span class="row-body">
+                            <span class="tag">${MATERIAS[p.materia]}</span>
+                            <span class="row-title">${escapeHtml(p.title)}</span>
+                            <span class="row-summary">${escapeHtml(p.summary)}</span>
+                            <span class="row-meta">${fmtDate(p.dateObj)} · ${p.minutes} min de lectura</span>
+                        </span>
+                    </a>`;
+  const data = {
+    posts: posts.map((p) => ({ slug: p.slug, text: normalize(`${p.title} ${p.summary} ${p.text} ${MATERIAS[p.materia]}`) })),
+    materias: Object.fromEntries(Object.keys(MATERIAS).map((id) => [id, { nombre: MATERIAS[id], desc: MATERIAS_INFO[id].desc }]))
+  };
+  const desc = 'Biblioteca de artículos de Derecho & Criterio: análisis y doctrina jurídica por materia, por Socrates Wim Goessens Zapata.';
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artículos | ${SITE_NAME}</title>
+    <meta name="description" content="${escapeHtml(desc)}">
+    <meta name="author" content="${AUTHOR}">
+    <meta name="theme-color" content="#14382E">
+    ${SITE_URL ? `<link rel="canonical" href="${abs('/articulos/')}">` : ''}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${SITE_NAME}">
+    <meta property="og:title" content="Artículos · ${SITE_NAME}">
+    <meta property="og:description" content="${escapeHtml(desc)}">
+    ${SITE_URL ? `<meta property="og:url" content="${abs('/articulos/')}">` : ''}
+    <meta property="og:image" content="${abs(OG_DEFAULT)}">
+    <meta property="og:locale" content="es_DO">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" type="application/rss+xml" title="${SITE_NAME}" href="/feed.xml">
+    ${FAVICON}
+    ${FONTS}
+    <link rel="stylesheet" href="/assets/css/articulo.css">
+</head>
+<body class="biblioteca">
+    ${header('articulos')}
+    <section class="page-hero">
+        <div class="wrap">
+            <p class="eyebrow">Biblioteca jurídica</p>
+            <h1>Artículos</h1>
+            <p class="page-lead">Análisis y doctrina sobre Derecho Inmobiliario, Civil, Constitucional, Laboral y Administrativo. ${posts.length} ${posts.length === 1 ? 'publicación' : 'publicaciones'}.</p>
+            <label class="page-search">
+                <span class="visually-hidden">Buscar artículos</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="q" placeholder="Buscar por título, tema o ley (ej. «Torrens», «Ley 108-05»)…" autocomplete="off">
+            </label>
+        </div>
+    </section>
+    <div class="tabs-bar">
+        <div class="wrap tabs" role="toolbar" aria-label="Filtrar por materia">
+            <button type="button" class="tab" data-materia="todos" aria-pressed="true">Todos <span>${posts.length}</span></button>
+            ${Object.keys(MATERIAS).map((id) => `<button type="button" class="tab" data-materia="${id}" aria-pressed="false">${MATERIAS[id].replace(/^Derecho /, '')} <span>${counts[id]}</span></button>`).join('\n            ')}
+        </div>
+    </div>
+    <div class="wrap listing">
+        <main class="listing-main" id="lista">
+            ${featured ? `<a class="featured" id="featured" href="${featured.url}" data-slug="${escapeHtml(featured.slug)}">
+                <span class="featured-cover">${coverHtml(featured, { eager: true })}</span>
+                <span class="featured-body">
+                    <span class="featured-label">Lo más reciente</span>
+                    <span class="tag">${MATERIAS[featured.materia]}</span>
+                    <span class="featured-title">${escapeHtml(featured.title)}</span>
+                    <span class="featured-summary">${escapeHtml(featured.summary)}</span>
+                    <span class="row-meta">${fmtDate(featured.dateObj)} · ${featured.minutes} min de lectura</span>
+                    <span class="featured-cta">Leer artículo &rarr;</span>
+                </span>
+            </a>` : ''}
+            <div class="materia-intro" id="materia-intro" hidden></div>
+            <p class="status-msg" id="status" role="status" aria-live="polite"></p>
+            <div class="row-list" id="rows">
+                ${posts.map(row).join('\n                ')}
+            </div>
+            <p class="empty-msg" id="empty"${posts.length ? ' hidden' : ''}>Muy pronto se publicarán los primeros artículos.</p>
+        </main>
+        <aside class="listing-aside">
+            <div class="aside-card aside-autor">
+                <div class="aside-foto">${sem.foto ? `<img src="${escapeHtml(sem.foto)}" alt="Fotografía de ${escapeHtml(sem.nombre)}" loading="lazy">` : `<img class="aside-logo" src="/assets/images/logo-sg-arena.svg" alt="">`}</div>
+                <strong>${escapeHtml(sem.nombre)}</strong>
+                ${sem.cargo ? `<span>${escapeHtml(sem.cargo)}</span>` : ''}
+                <a href="/#semblanza">Leer semblanza &rarr;</a>
+            </div>
+            <div class="aside-card">
+                <h2>Materias</h2>
+                <ul class="aside-materias">
+                    ${Object.keys(MATERIAS).map((id) => `<li><a href="#materia-${id}" data-materia="${id}">${MATERIAS[id]}<span>${counts[id]}</span></a></li>`).join('\n                    ')}
+                </ul>
+            </div>
+            ${newsletterHtml(NL, { variant: 'lateral' })}
+            <a class="aside-card aside-ig" href="${IG_URL}" target="_blank" rel="noopener">${IG_ICON}<span><strong>@socratesgoessens</strong>Sígueme en Instagram</span></a>
+        </aside>
+    </div>
+    ${FOOTER}
+    <script id="datos" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+    <script>
+        (function () {
+            var data = JSON.parse(document.getElementById('datos').textContent);
+            var texts = {}; data.posts.forEach(function (p) { texts[p.slug] = p.text; });
+            var rows = Array.prototype.slice.call(document.querySelectorAll('.row-card'));
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+            var featured = document.getElementById('featured');
+            var intro = document.getElementById('materia-intro');
+            var status = document.getElementById('status');
+            var empty = document.getElementById('empty');
+            var input = document.getElementById('q');
+            var state = { materia: 'todos', q: '' };
+            function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); }
+            function apply() {
+                var plain = state.materia === 'todos' && !state.q, n = 0;
+                if (featured) featured.hidden = !plain;
+                rows.forEach(function (r) {
+                    var ok = (state.materia === 'todos' || r.dataset.materia === state.materia) && (!state.q || (texts[r.dataset.slug] || '').indexOf(state.q) !== -1);
+                    if (ok) n++;
+                    r.hidden = !ok || (plain && featured && r.dataset.slug === featured.dataset.slug);
+                });
+                tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.materia === state.materia ? 'true' : 'false'); });
+                var m = data.materias[state.materia];
+                intro.hidden = !m;
+                if (m) { intro.innerHTML = '<h2></h2><p></p>'; intro.firstChild.textContent = m.nombre; intro.lastChild.textContent = m.desc; }
+                status.textContent = state.q ? (n ? n + (n === 1 ? ' artículo encontrado' : ' artículos encontrados') : '') : '';
+                empty.hidden = n > 0;
+                if (!n) empty.textContent = state.q ? 'No se encontraron artículos para «' + input.value.trim() + '».' : (m ? 'Próximamente nuevas publicaciones en ' + m.nombre + '.' : 'Muy pronto se publicarán los primeros artículos.');
+            }
+            function setMateria(id, push) {
+                state.materia = data.materias[id] ? id : 'todos';
+                if (push) history.replaceState(null, '', state.materia === 'todos' ? location.pathname : '#materia-' + state.materia);
+                apply();
+            }
+            tabs.forEach(function (t) { t.addEventListener('click', function () { setMateria(t.dataset.materia, true); }); });
+            document.querySelectorAll('.aside-materias a').forEach(function (a) {
+                a.addEventListener('click', function (e) { e.preventDefault(); setMateria(a.dataset.materia, true); document.getElementById('lista').scrollIntoView({ behavior: 'smooth' }); });
+            });
+            var timer;
+            input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { state.q = norm(input.value.trim()); apply(); }, 150); });
+            function fromHash() { var m = location.hash.match(/^#materia-([a-z]+)$/); setMateria(m ? m[1] : 'todos', false); }
+            addEventListener('hashchange', fromHash);
+            fromHash();
+        })();
+    </script>
+</body>
+</html>
+`;
 }
 
 function buildIndex(html, posts, sem) {
-  const search = { posts: posts.map((p) => ({ slug: p.slug, file: p.file, url: p.url, title: p.title, summary: p.summary, text: p.text })) };
-  const ogImage = sem.foto || posts.find((p) => p.imagen)?.imagen;
+  // Solo lo necesario para redirigir enlaces antiguos (#articulo/...)
+  const legacy = { posts: posts.map((p) => ({ slug: p.slug, file: p.file, url: p.url })) };
   const head = [
     '<link rel="alternate" type="application/rss+xml" title="Derecho &amp; Criterio" href="/feed.xml">',
     SITE_URL && `<link rel="canonical" href="${SITE_URL}/">`,
     SITE_URL && `<meta property="og:url" content="${SITE_URL}/">`,
-    ogImage && `<meta property="og:image" content="${abs(ogImage)}">`,
-    sem.foto && `<link rel="preload" as="image" href="${escapeHtml(sem.foto)}">`
+    `<meta property="og:image" content="${abs(OG_DEFAULT)}">`
   ].filter(Boolean).join('\n    ');
   const parts = {
     '<!--HEAD_EXTRA-->': head,
-    '<!--HERO_FOTO-->': heroPhoto(sem),
-    '<!--AREAS-->': areasHtml(posts),
-    '<!--SECCIONES-->': seccionesHtml(posts),
+    '<!--COMENTARIOS-->': comentariosHtml(COMENTARIOS),
+    '<!--ULTIMOS-->': ultimosHtml(posts),
     '<!--SEMBLANZA-->': semblanzaHtml(sem),
     '<!--NEWSLETTER-->': NL.form_action ? `<div class="wrap newsletter-wrap">${newsletterHtml(NL, { variant: 'home' })}</div>` : '',
-    '<!--BUSQUEDA-->': JSON.stringify(search).replace(/</g, '\\u003c')
+    '<!--BUSQUEDA-->': JSON.stringify(legacy).replace(/</g, '\\u003c')
   };
   let out = html;
   for (const [marker, value] of Object.entries(parts)) {
@@ -516,6 +658,7 @@ function buildIndex(html, posts, sem) {
 
 // ---------- build ----------
 let NL = { form_action: '' };
+let COMENTARIOS = [];
 async function main() {
   const posts = await loadPosts();
   await rm(OUT, { recursive: true, force: true });
@@ -527,8 +670,11 @@ async function main() {
 
   NL = await loadNewsletter();
   const sem = await loadSemblanza();
+  COMENTARIOS = await loadComentarios();
   const index = await readFile(path.join(ROOT, 'index.html'), 'utf8');
   await writeFile(path.join(OUT, 'index.html'), buildIndex(index, posts, sem));
+  await mkdir(path.join(OUT, 'articulos'), { recursive: true });
+  await writeFile(path.join(OUT, 'articulos', 'index.html'), articlesIndexPage(posts, sem));
 
   for (const post of posts) {
     const dir = path.join(OUT, 'articulos', post.slug);

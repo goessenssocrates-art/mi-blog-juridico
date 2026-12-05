@@ -1,12 +1,15 @@
 /* Estilos del cuerpo de los artículos y de los bloques del Panel Editor.
    Se usan en las páginas de artículo y en la vista previa del Panel. */
 .prose {
-    --c-gold: #c5a059;
-    --c-gold-text: #8a6a2c;
-    --c-text: #334155;
-    --c-title: #1e293b;
-    --c-muted: #64748b;
-    --c-border: #e2e8f0;
+    /* Paleta de marca: bosque, arena, marfil y carbón */
+    --c-acento: #14382E;
+    --c-arena: #D9C7AA;
+    --c-arena-texto: #75603E;
+    --c-text: #2b2b28;
+    --c-title: #14382E;
+    --c-muted: #55554f;
+    --c-border: #e2dccd;
+    --c-fondo: #FBF8F2;
     font-size: 1.12rem;
     line-height: 1.85;
     color: var(--c-text);
@@ -28,13 +31,13 @@
 .prose h2 { font-size: 1.6rem; }
 .prose h3 { font-size: 1.3rem; }
 .prose h4 { font-size: 1.12rem; }
-.prose a { color: var(--c-gold-text); text-underline-offset: 3px; }
+.prose a { color: var(--c-acento); text-underline-offset: 3px; }
 .prose ul, .prose ol { margin: 0 0 1.25rem 1.4rem; padding: 0; }
 .prose li { margin-bottom: 0.5rem; }
-.prose li::marker { color: var(--c-gold); }
+.prose li::marker { color: var(--c-arena-texto); }
 .prose blockquote {
-    border-left: 4px solid var(--c-gold);
-    background: #fbf8f1;
+    border-left: 3px solid var(--c-arena);
+    background: var(--c-fondo);
     padding: 1rem 1.3rem;
     margin: 1.6rem 0;
     font-style: italic;
@@ -43,7 +46,7 @@
 .prose blockquote p:last-child { margin-bottom: 0; }
 .prose hr { border: none; border-top: 1px solid var(--c-border); margin: 2.5rem 0; }
 .prose img { max-width: 100%; height: auto; border-radius: 6px; }
-.prose code { background: #f1f5f9; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.prose code { background: #f1ede3; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
 
 /* Referencias bibliográficas: párrafos tras la línea divisoria */
 .prose hr:not(.ornamento) ~ p { font-size: 0.92rem; line-height: 1.6; text-align: left; hyphens: manual; padding-left: 1.5rem; text-indent: -1.5rem; margin-bottom: 0.8rem; }
@@ -84,48 +87,48 @@
     color: var(--c-title);
     margin-bottom: 0.8rem;
 }
-.prose .cita-destacada p::before { content: '“'; color: var(--c-gold); }
-.prose .cita-destacada p::after { content: '”'; color: var(--c-gold); }
-.prose .cita-destacada cite { font-style: normal; font-size: 0.85rem; color: var(--c-gold-text); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+.prose .cita-destacada p::before { content: '“'; color: var(--c-arena-texto); }
+.prose .cita-destacada p::after { content: '”'; color: var(--c-arena-texto); }
+.prose .cita-destacada cite { font-style: normal; font-size: 0.78rem; color: var(--c-arena-texto); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
 
 /* Recuadros */
 .prose .recuadro {
     border: 1px solid var(--c-border);
-    border-left: 4px solid var(--c-gold);
-    background: #f8fafc;
-    border-radius: 0 8px 8px 0;
+    border-left: 3px solid var(--c-acento);
+    background: var(--c-fondo);
+    border-radius: 0;
     padding: 1.1rem 1.4rem 0.2rem;
     margin: 1.8rem 0;
     font-size: 1.02rem;
 }
-.prose .recuadro-titulo { font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--c-gold-text); margin-bottom: 0.5rem; text-align: left; }
-.prose .recuadro-ley { border-left-color: #1e3a8a; background: #f5f7fd; }
-.prose .recuadro-ley .recuadro-titulo { color: #1e3a8a; }
-.prose .recuadro-jurisprudencia { border-left-color: #7c2d12; background: #fdf8f5; }
-.prose .recuadro-jurisprudencia .recuadro-titulo { color: #7c2d12; }
-.prose .recuadro-importante { border-left-color: #b91c1c; background: #fef6f6; }
-.prose .recuadro-importante .recuadro-titulo { color: #b91c1c; }
+.prose .recuadro-titulo { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--c-acento); margin-bottom: 0.5rem; text-align: left; }
+.prose .recuadro-ley { border-left-color: #2f4f5f; background: #f3f5f4; }
+.prose .recuadro-ley .recuadro-titulo { color: #2f4f5f; }
+.prose .recuadro-jurisprudencia { border-left-color: #75603E; background: #f7f1e6; }
+.prose .recuadro-jurisprudencia .recuadro-titulo { color: #75603E; }
+.prose .recuadro-importante { border-left-color: #8e2f25; background: #fbf3f0; }
+.prose .recuadro-importante .recuadro-titulo { color: #8e2f25; }
 
 /* Tablas */
 .prose .tabla-wrap { overflow-x: auto; margin: 1.8rem 0; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 0.95rem; text-align: left; hyphens: manual; }
 .prose th, .prose td { border: 1px solid var(--c-border); padding: 0.6rem 0.8rem; vertical-align: top; }
-.prose th { background: #0f172a; color: #fff; font-weight: 600; }
-.prose tr:nth-child(even) td { background: #f8fafc; }
+.prose th { background: #14382E; color: #F5F1E8; font-weight: 600; }
+.prose tr:nth-child(even) td { background: var(--c-fondo); }
 .prose .tabla-wrap caption { caption-side: top; text-align: left; font-weight: 600; color: var(--c-title); padding-bottom: 0.5rem; }
 
 /* Video */
-.prose .video { position: relative; aspect-ratio: 16 / 9; margin: 2rem 0; border-radius: 8px; overflow: hidden; background: #0f172a; }
+.prose .video { position: relative; aspect-ratio: 16 / 9; margin: 2rem 0; border-radius: 8px; overflow: hidden; background: #14382E; }
 .prose .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* Separador ornamental */
 .prose hr.ornamento { border: none; text-align: center; margin: 2.6rem 0; overflow: visible; height: auto; }
-.prose hr.ornamento::after { content: '§'; color: var(--c-gold); font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; letter-spacing: 1.5rem; padding-left: 1.5rem; }
+.prose hr.ornamento::after { content: '§'; color: var(--c-arena-texto); font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; letter-spacing: 1.5rem; padding-left: 1.5rem; }
 
 /* Notas al pie */
 .prose sup a, .prose a[data-footnote-ref] { text-decoration: none; font-weight: 700; padding: 0 0.1em; }
 .prose .footnotes { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--c-border); font-size: 0.9rem; line-height: 1.6; text-align: left; hyphens: manual; }
-.prose .footnotes h2 { font-size: 1.1rem; margin-top: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--c-muted); }
+.prose .footnotes h2 { font-size: 1.1rem; margin-top: 0; font-family: 'Montserrat', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--c-muted); }
 .prose .footnotes ol { margin-left: 1.2rem; }
 .prose .footnotes p { margin-bottom: 0.4rem; }
 .prose .footnotes [data-footnote-backref] { text-decoration: none; margin-left: 0.3rem; }

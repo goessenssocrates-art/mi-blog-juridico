@@ -66,16 +66,26 @@ collections:
     label: "Páginas del sitio"
     files:
       - name: "semblanza"
-        label: "Semblanza y foto del autor"
+        label: "Semblanza del autor"
         file: "_data/semblanza.yml"
         fields:
           - { label: "Nombre", name: "nombre", widget: "string" }
           - { label: "Cargo o descripción breve", name: "cargo", widget: "string" }
-          - { label: "Foto", name: "foto", widget: "image", required: false, hint: "Foto vertical, preferiblemente de medio cuerpo. Aparece en la portada y en la semblanza." }
+          - { label: "Foto", name: "foto", widget: "image", required: false, hint: "Opcional. Aparece en el recuadro del autor de la página de Artículos (si no hay foto se muestra el logo)." }
           - { label: "Semblanza", name: "texto", widget: "markdown", buttons: ["bold", "italic", "link"], editor_components: [] }
-          - { label: "Formación académica", name: "formacion", widget: "list", field: { label: "Estudio", name: "item", widget: "string" } }
-          - { label: "Idiomas", name: "idiomas", widget: "list", field: { label: "Idioma", name: "item", widget: "string" } }
-          - { label: "Experiencia actual", name: "experiencia", widget: "string", required: false }
+      - name: "comentarios"
+        label: "Comentarios de la portada"
+        file: "_data/comentarios.yml"
+        fields:
+          - label: "Comentarios"
+            name: "comentarios"
+            widget: "list"
+            summary: "{{fields.usuario}} — {{fields.texto}}"
+            hint: "Se muestran flotando en la portada (se recomiendan unos 6; en el celular se ven los 4 primeros)."
+            fields:
+              - { label: "Comentario", name: "texto", widget: "text" }
+              - { label: "Usuario", name: "usuario", widget: "string", hint: "Ej.: @lucia.mtz" }
+              - { label: "Estrellas", name: "estrellas", widget: "select", options: ["5", "4"], default: "5" }
       - name: "newsletter"
         label: "Newsletter (suscripción por correo)"
         file: "_data/newsletter.yml"

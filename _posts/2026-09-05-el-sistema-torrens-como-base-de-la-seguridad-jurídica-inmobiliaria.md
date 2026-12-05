@@ -3,6 +3,7 @@ title: Evolución del sistema Torrens como base de la seguridad jurídica inmobi
 date: 2026-09-06T21:08:00.000-04:00
 category: inmobiliario
 summary: ""
+imagen: /assets/images/sistema-torrens-portada.jpg
 ---
 **\-** El registro inmobiliario nace de una necesidad social de asegurar y blindar las inversiones en nuestro país, más que dar a conocer la existencia de un derecho, garantiza tu seguridad, siempre y cuando comprendas cómo funciona y de dónde proviene.
 
