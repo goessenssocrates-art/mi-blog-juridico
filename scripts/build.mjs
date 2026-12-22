@@ -30,6 +30,7 @@ const TZ = 'America/Santo_Domingo';
 const MATERIAS = {
   inmobiliario: 'Derecho Inmobiliario',
   civil: 'Derecho Civil',
+  societario: 'Derecho Societario',
   constitucional: 'Derecho Constitucional',
   laboral: 'Derecho Laboral',
   otros: 'Otras Materias'
@@ -37,6 +38,7 @@ const MATERIAS = {
 const MATERIAS_INFO = {
   inmobiliario: { desc: 'Sistema Torrens, registro inmobiliario, saneamiento y litis sobre derechos registrados.' },
   civil: { desc: 'Obligaciones, contratos, responsabilidad civil y procedimiento civil.' },
+  societario: { desc: 'Sociedades comerciales, aportes y obligaciones de los socios, y la Ley núm. 479-08.' },
   constitucional: { desc: 'Derechos fundamentales, garantías constitucionales y precedentes del Tribunal Constitucional.' },
   laboral: { desc: 'Relaciones de trabajo, derechos del trabajador y proceso laboral.' },
   otros: { desc: 'Derecho administrativo y su procedimiento, tributario y otras ramas.' }
