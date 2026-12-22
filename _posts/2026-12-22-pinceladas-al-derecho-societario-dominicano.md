@@ -77,7 +77,15 @@ Ante la falta de cumplimiento de un socio respecto de sus aportes, la Ley 479-08
 
 Dichas sanciones son optativas: ante el incumplimiento de alguno de sus socios, la sociedad decide a cuál acudir.
 
+## Conclusión
+
 De todo lo anterior vemos la importancia del derecho societario en nuestra sociedad, como aquel llamado a regular las uniones sociales y asegurar que las mismas se manejen de la mejor manera posible.
+
+Su punto de partida no está en la ley comercial, sino en la Constitución: la libertad de asociación reconocida en el artículo 47 es la que permite a las personas unir esfuerzos y bienes para emprender un proyecto común. La Ley núm. 479-08 y el Código Civil se encargan luego de dar forma a ese derecho, fijando las reglas que hacen posible que esa unión funcione con orden y seguridad, tanto para los socios como para los terceros que contratan con la sociedad.
+
+Dentro de esas reglas, la obligación de aportar ocupa un lugar central. Sin aportes no hay capital, y sin capital la sociedad carece de la base económica que justifica su existencia. Por ello, el legislador no deja al azar el incumplimiento del socio, sino que pone en manos de la sociedad herramientas concretas —la exclusión, la reducción del aporte, la caducidad de los derechos del socio moroso y la ejecución forzosa— para proteger el patrimonio común y la confianza de quienes sí cumplieron.
+
+La elección entre estas vías no es meramente técnica. Cada una debe ponderarse a la luz del *affectio societatis* y del respeto a la libertad de quien, habiendo sido socio, ya no desea seguir siéndolo. En ese equilibrio entre la eficacia de la sociedad y los derechos de sus miembros se encuentra, en definitiva, la esencia del derecho societario dominicano.
 
 ---
 
