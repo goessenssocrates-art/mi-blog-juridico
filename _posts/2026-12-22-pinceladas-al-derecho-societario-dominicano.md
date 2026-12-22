@@ -73,11 +73,19 @@ Ante la falta de cumplimiento de un socio respecto de sus aportes, la Ley 479-08
 
 4. Demandar en ejecución forzosa la obligación de entrega o pago del aporte prometido.
 
-    - En este caso ya se habla de un cumplimiento forzoso de lo pactado, con esto puede la sociedad obligar al deudor a cumplir con la obligación contraída. Aunque cabe recalcar que esta vía no está exenta de problemas, pues impone el cumplimiento a un socio que ya no quiere cumplir. Esa resistencia no afecta la validez del contrato, pues el consentimiento se valora al momento de obligarse, pero sí pone en entredicho el *affectio societatis*, es decir, la voluntad de colaborar en un proyecto común que distingue al contrato de sociedad. Obligar a alguien a aportar es, en el fondo, obligarlo a seguir siendo socio contra su voluntad, lo que choca con la vertiente negativa de la libertad de asociación del artículo 47 de la Constitución: nadie puede ser forzado a permanecer asociado. Por eso, esta vía resulta útil cuando lo que interesa a la sociedad es el aporte en sí; cuando la confianza entre los socios se ha perdido, la exclusión o la caducidad de los derechos del socio moroso son salidas más coherentes con la naturaleza de la sociedad[^9].
+    - En este caso ya se habla de un cumplimiento forzoso de lo pactado, con esto puede la sociedad obligar al deudor a cumplir con la obligación contraída. Aunque cabe recalcar que esta vía no está exenta de problemas, pues impone el cumplimiento a un socio que ya no quiere cumplir. Esa resistencia no afecta la validez del contrato, pues el consentimiento se valora al momento de obligarse, pero sí pone en entredicho el *affectio societatis*, es decir, la voluntad de colaborar en un proyecto común que distingue al contrato de sociedad. Obligar a alguien a aportar es, en el fondo, obligarlo a seguir siendo socio contra su voluntad, lo que choca con la vertiente negativa de la libertad de asociación del artículo 47 de la Constitución: nadie puede ser forzado a permanecer asociado. Por eso, esta vía resulta útil cuando lo que interesa a la sociedad es el aporte en sí; cuando la confianza entre los socios se ha perdido, la exclusión o la caducidad de los derechos del socio moroso son salidas más coherentes con la naturaleza de la sociedad.
 
 Dichas sanciones son optativas: ante el incumplimiento de alguno de sus socios, la sociedad decide a cuál acudir.
 
+## Conclusión
+
 De todo lo anterior vemos la importancia del derecho societario en nuestra sociedad, como aquel llamado a regular las uniones sociales y asegurar que las mismas se manejen de la mejor manera posible.
+
+Es menester recordar que dicho derecho no nace de la ley comercial, sino de la Constitución, pues es la libertad de asociación, consagrada en el artículo 47, la que le permite a las personas unirse con fines lícitos, y con ello aportar sus bienes, su dinero o su industria a un proyecto común. Es decir, la Ley 479-08 y el Código Civil dominicano no crean ese derecho, sino que lo regulan, estableciendo las reglas bajo las cuales los socios deben conducirse entre sí y con respecto a los terceros.
+
+Un punto a tener en cuenta es que dentro de esas reglas la obligación de aportar ocupa un lugar central, pues sin aportes no hay capital social, y sin capital la sociedad no tendría una base económica que la justifique. Por ello, el legislador no deja desprotegida a la sociedad frente al socio incumplidor, sino que le otorga la posibilidad de excluirlo, reducir su aporte, declarar caducos sus derechos o demandar en ejecución forzosa, siendo la sociedad la que decide a cuál de estas vías acudir.
+
+Cabe recalcar que dicha elección no debe tomarse a la ligera, pues en cada caso se debe ponderar el *affectio societatis*, es decir, la voluntad de los socios de seguir colaborando en un proyecto común, así como el derecho de quien ya no desea seguir siendo socio. En ese equilibrio, entre la protección de la sociedad y el respeto a los derechos de sus miembros, es donde el derecho societario dominicano cumple su verdadera función.
 
 ---
 
@@ -106,5 +114,3 @@ Tribunal Constitucional de la República Dominicana. (2018). Sentencia TC/0092/1
 [^7]: Artículo 1846, Código Civil Dominicano: *“El asociado que debiendo aportar una suma a la sociedad no lo hiciese, se convierte de pleno derecho, y sin que haya demanda, en deudor de los intereses de esta suma, contados desde el día en que debió pagarla. Sucede lo mismo respecto de las sumas que hubiere tomado de la caja social, contándose desde el día en que las tomó para su beneficio particular. Todo sin perjuicio de más amplios daños y perjuicios, si a ello hubiere lugar”*.
 
 [^8]: Ante la negativa de cumplimiento de dicha obligación de aportación, se trata, en principio, de una obligación contractual.
-
-[^9]: En este caso, podemos inclusive referirnos a la falta de consentimiento ante la ejecución forzosa de dicha obligación, pudiendo la misma afectar la validez del contrato al margen de los artículos 1109 y siguientes del CCD.
