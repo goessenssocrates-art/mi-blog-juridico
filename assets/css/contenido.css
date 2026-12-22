@@ -131,7 +131,7 @@
 .prose .footnotes h2 { font-size: 1.1rem; margin-top: 0; font-family: 'Montserrat', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--c-muted); }
 .prose .footnotes ol { margin-left: 1.2rem; }
 .prose .footnotes p { margin-bottom: 0.4rem; }
-.prose .footnotes [data-footnote-backref] { text-decoration: none; margin-left: 0.3rem; }
+.prose .footnotes [data-footnote-backref] { display: none; }
 
 @media (max-width: 720px) {
     .prose { font-size: 1.03rem; text-align: left; }
