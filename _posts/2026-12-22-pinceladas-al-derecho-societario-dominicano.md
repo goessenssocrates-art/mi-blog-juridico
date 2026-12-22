@@ -1,7 +1,7 @@
 ---
 title: Pinceladas al derecho societario dominicano
 date: 2026-12-22T10:00:00.000-04:00
-category: societario
+category: civil
 summary: "Un recorrido por el derecho societario dominicano desde su raíz constitucional, la libertad de asociación, hasta la obligación de los socios de realizar sus aportes y las consecuencias de su incumplimiento según la Ley núm. 479-08."
 imagen: /assets/images/derecho-societario-portada.jpg
 ---

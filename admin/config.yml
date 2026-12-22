@@ -27,7 +27,6 @@ collections:
     view_filters:
       - { label: "Inmobiliario", field: "category", pattern: "inmobiliario" }
       - { label: "Civil", field: "category", pattern: "civil" }
-      - { label: "Societario", field: "category", pattern: "societario" }
       - { label: "Constitucional", field: "category", pattern: "constitucional" }
       - { label: "Laboral", field: "category", pattern: "laboral" }
       - { label: "Otros", field: "category", pattern: "otros" }
@@ -39,7 +38,7 @@ collections:
           label: "Materia / Categoría",
           name: "category",
           widget: "select",
-          options: ["inmobiliario", "civil", "societario", "constitucional", "laboral", "otros"],
+          options: ["inmobiliario", "civil", "constitucional", "laboral", "otros"],
           default: "inmobiliario"
         }
       - { label: "Resumen Breve", name: "summary", widget: "text", required: false, hint: "Aparece en la tarjeta de la portada y en la vista previa al compartir. Si se deja vacío, se usa el inicio del artículo." }
